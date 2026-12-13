@@ -14,6 +14,8 @@
   function pad(n){return String(n).padStart(2,'0')}
   // data-edit="hero.title1" 처럼 표시해 두면 관리자 모드에서 바로 고칠 수 있어요
   function ed(path){return ' data-edit="'+path+'"'}
+  // data-item="outsource.works.1" — 관리자 모드에서 누르면 그 항목의 설정창이 열려요
+  function itm(path){return ' data-item="'+path+'"'}
   function or(v,d){return v==null||v===''?d:v}
   // 글 안의 \n 을 줄바꿈으로
   function txt(s){return esc(s).replace(/\n/g,'<br>')}
@@ -62,9 +64,9 @@
     var facts=(h.facts||[]).map(function(f,i){
       var v=String(f.value),auto=v.indexOf('auto:')===0;
       var n=auto?c[v.slice(5)]:v;
-      return '<div class="fact"><strong>'+(auto?esc(n):'<span'+ed('hero.facts.'+i+'.value')+'>'+esc(n)+'</span>')+'<small'+ed('hero.facts.'+i+'.unit')+'>'+esc(f.unit)+'</small></strong><span'+ed('hero.facts.'+i+'.label')+'>'+esc(f.label)+'</span></div>';
+      return '<div class="fact"'+itm('hero.facts.'+i)+'><strong>'+(auto?esc(n):'<span'+ed('hero.facts.'+i+'.value')+'>'+esc(n)+'</span>')+'<small'+ed('hero.facts.'+i+'.unit')+'>'+esc(f.unit)+'</small></strong><span'+ed('hero.facts.'+i+'.label')+'>'+esc(f.label)+'</span></div>';
     }).join('');
-    $('hero').innerHTML='<div class="wrap">'+
+    $('hero').innerHTML='<div class="wrap"'+itm('hero')+'>'+
       '<div class="h-meta mono"><span'+ed('hero.metaLeft')+'>'+esc(or(h.metaLeft,'PORTFOLIO — 2026'))+'</span><span'+ed('hero.metaRight')+'>'+esc(or(h.metaRight,'유튜브 · 영화 · 편집 — MS'))+'</span></div>'+
       '<div class="h-main"><div>'+
         '<h1 id="heroTitle"><span class="l l1"'+ed('hero.title1')+'>'+esc(h.title1)+'</span><span class="l l2"'+ed('hero.title2')+'>'+esc(h.title2)+'</span></h1>'+
@@ -77,7 +79,7 @@
   /* ── 섹션 머리 (번호는 보이는 순서대로 자동) ── */
   function head(key,num){
     var d=S[key];
-    return '<div class="sh rv"><div><div class="no mono"><span>'+pad(num)+'</span><span'+ed(key+'.en')+'>'+esc(d.en)+'</span>'+(d.badge?'<span class="lv"'+ed(key+'.badge')+'>'+esc(d.badge)+'</span>':'')+'</div>'+
+    return '<div class="sh rv"'+itm(key)+'><div><div class="no mono"><span>'+pad(num)+'</span><span'+ed(key+'.en')+'>'+esc(d.en)+'</span>'+(d.badge?'<span class="lv"'+ed(key+'.badge')+'>'+esc(d.badge)+'</span>':'')+'</div>'+
       '<h2'+ed(key+'.title')+'>'+esc(d.title)+'</h2></div>'+(d.desc!=null?'<p'+ed(key+'.desc')+'>'+txt(d.desc)+'</p>':'')+'</div>';
   }
 
@@ -92,7 +94,7 @@
       var pct=list.length?Math.round((dn+nw*.5)/list.length*100):0;
       var cls=i<cur?'past':i===cur?'cur':'next',lab=i<cur?'완료':i===cur?'진행 중':'예정';
       var items=list.map(function(it,j){var p='dasi.steps.'+x[0]+'.'+j+'.';var st=STATE[it.state]?it.state:'todo';
-        return '<li class="pg-it is-'+st+'"><i aria-hidden="true"></i><span'+ed(p+'name')+'>'+esc(it.name)+'</span>'+
+        return '<li class="pg-it is-'+st+'"'+itm(p.slice(0,-1))+'><i aria-hidden="true"></i><span'+ed(p+'name')+'>'+esc(it.name)+'</span>'+
           '<button type="button" class="pg-st" data-pg="state" data-s="'+x[0]+'" data-i="'+j+'" tabindex="-1">'+STATE[st]+'</button>'+
           '<button type="button" class="pg-del adm-only" data-pg="del" data-s="'+x[0]+'" data-i="'+j+'" aria-label="삭제">×</button></li>'}).join('');
       return '<div class="dz-row dz-stage '+cls+' rv" tabindex="0"><div class="dz-sh">'+
@@ -117,11 +119,11 @@
     youtube:function(n){
       var y=S.youtube,ch=y.channel,vids=y.videos||[];
       var grid=vids.map(function(v,i){
-        return '<a class="vid rv" href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener"><div class="thumb" data-yt="'+esc(v.id)+'"><span class="play"></span></div>'+
+        return '<a class="vid rv"'+itm('youtube.videos.'+i)+' href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener"><div class="thumb" data-yt="'+esc(v.id)+'"><span class="play"></span></div>'+
           '<div class="info"><span class="idx">'+pad(i+1)+'</span><h3'+ed('youtube.videos.'+i+'.title')+'>'+esc(v.title)+'</h3></div></a>';
       }).join('');
       return head('youtube',n)+'<div class="yt">'+
-        '<aside class="chan glass rv"><div class="ch-top"><div class="avatar" id="avatar">CW</div><div><h3'+ed('youtube.channel.name')+'>'+esc(ch.name)+'</h3><span class="handle"'+ed('youtube.channel.handle')+'>'+esc(ch.handle)+'</span></div></div>'+
+        '<aside class="chan glass rv"'+itm('youtube.channel')+'><div class="ch-top"><div class="avatar" id="avatar">CW</div><div><h3'+ed('youtube.channel.name')+'>'+esc(ch.name)+'</h3><span class="handle"'+ed('youtube.channel.handle')+'>'+esc(ch.handle)+'</span></div></div>'+
         '<p class="tl"'+ed('youtube.channel.tagline')+'>'+txt(ch.tagline)+'</p>'+
         '<p class="ch-desc"'+ed('youtube.channel.desc')+'>'+txt(or(ch.desc,''))+'</p>'+
         '<a class="btn" href="'+esc(ch.url)+'" target="_blank" rel="noopener"><span'+ed('youtube.channel.button')+'>'+esc(ch.button)+'</span> ↗</a></aside>'+
@@ -138,7 +140,7 @@
           return '<a class="cs-v" href="'+esc(v.link)+'" target="_blank" rel="noopener"><span class="cs-thumb thumb" data-yt="'+esc(m[1])+'"><span class="play"></span></span>'+
             (v.title?'<small'+ed(p+'videos.'+j+'.title')+'>'+esc(v.title)+' ↗</small>':'')+'</a>';
         }).join('');
-        return '<article class="case glass rv'+(th?' has-th':'')+'">'+(th?'<div class="cs-vids n'+Math.min(V.length,3)+'">'+th+'</div>':'')+
+        return '<article class="case glass rv'+(th?' has-th':'')+'"'+itm('outsource.works.'+i)+'>'+(th?'<div class="cs-vids n'+Math.min(V.length,3)+'">'+th+'</div>':'')+
           '<div class="cs-body"><div class="cs-top"><span class="cs-no">CASE '+pad(i+1)+'</span>'+(w.year?'<span'+ed(p+'year')+'>'+esc(w.year)+'</span>':'')+'</div>'+
           '<h3'+ed(p+'title')+'>'+esc(w.title)+'</h3>'+
           '<dl class="meta"><dt>의뢰</dt><dd'+ed(p+'client')+'>'+esc(w.client)+'</dd><dt>맡은 일</dt><dd'+ed(p+'role')+'>'+esc(w.role)+'</dd></dl>'+
@@ -153,17 +155,17 @@
       // 대표작 3편: 영상이 있으면 썸네일(누르면 그 자리에서 재생), 없으면 '영상 준비 중'
       var picks=(f.picks||[]).map(function(x,i){
         var p='film.picks.'+i+'.',id=ytOf(x.video);
-        if(!x.title)return '<article class="pk pk-empty glass rv"><div class="pk-v"><span>준비 중입니다</span></div><div class="pk-b"><h4>준비 중입니다</h4><p class="pk-d">다음 대표작이 곧 올라옵니다.</p></div></article>';
+        if(!x.title)return '<article class="pk pk-empty glass rv"'+itm('film.picks.'+i)+'><div class="pk-v"><span>준비 중입니다</span></div><div class="pk-b"><h4>준비 중입니다</h4><p class="pk-d">다음 대표작이 곧 올라옵니다.</p></div></article>';
         var v=id?'<button type="button" class="pk-v thumb" data-yt="'+esc(id)+'" data-play="'+esc(id)+'" aria-label="'+esc(x.title)+' 영상 재생"><span class="play"></span></button>'
                 :'<div class="pk-v"><span>영상 준비 중입니다</span></div>';
-        return '<article class="pk glass rv">'+v+'<div class="pk-b">'+
+        return '<article class="pk glass rv"'+itm(p.slice(0,-1))+'>'+v+'<div class="pk-b">'+
           '<div class="pk-m"><span class="num"'+ed(p+'year')+'>'+esc(x.year)+'</span><span'+ed(p+'role')+'>'+esc(x.role)+'</span></div>'+
           '<h4'+ed(p+'title')+'>'+esc(x.title)+'</h4>'+(x.sub?'<span class="pk-s"'+ed(p+'sub')+'>'+esc(x.sub)+'</span>':'')+
           '<p class="pk-d'+(x.desc?'':' wait')+'"'+ed(p+'desc')+'>'+(x.desc?txt(x.desc):'개요 준비 중입니다.')+'</p></div></article>';
       }).join('');
       return head('film',n)+
         (picks?'<div class="sub-h rv"><h3'+ed('film.picksTitle')+'>'+esc(or(f.picksTitle,'대표작'))+'</h3></div><div class="picks">'+picks+'</div>':'')+
-        '<div class="box glass rv">'+
+        '<div class="box glass rv"'+itm('film')+'>'+
           '<div class="fbar"><div class="sub-h"><h3>필모그래피<b class="num" id="fShown">'+films.length+'</b></h3></div>'+
           '<div class="tools"><div class="tabs" role="group" aria-label="분야별 보기" id="ftabs">'+tabs+'</div>'+
           '<button class="sort" type="button" id="sortBtn">최신순 ↓</button></div></div>'+
@@ -173,11 +175,11 @@
     },
     dasi:function(n){
       var d=S.dasi,id=ytOf(d.video);
-      var ppl=(d.people||[]).map(function(x,i){return '<li><b'+ed('dasi.people.'+i+'.name')+'>'+esc(x.name)+'</b><span'+ed('dasi.people.'+i+'.desc')+'>'+esc(x.desc)+'</span></li>'}).join('');
+      var ppl=(d.people||[]).map(function(x,i){return '<li'+itm('dasi.people.'+i)+'><b'+ed('dasi.people.'+i+'.name')+'>'+esc(x.name)+'</b><span'+ed('dasi.people.'+i+'.desc')+'>'+esc(x.desc)+'</span></li>'}).join('');
       // ① 영상 칸
       var v=id?'<button type="button" class="dz-v thumb" data-yt="'+esc(id)+'" data-play="'+esc(id)+'" aria-label="다시, 변신 영상 재생"><span class="play"></span></button>'
               :'<div class="dz-v dz-wait"><span class="dz-wn mono">01 · FILM</span><b>영상 준비 중입니다</b><small>촬영을 마치면 이곳에서 볼 수 있어요.</small></div>';
-      return head('dasi',n)+'<div class="dz">'+
+      return head('dasi',n)+'<div class="dz"'+itm('dasi')+'>'+
         '<div class="dz-top"><div class="dz-box dz-vbox rv">'+v+'</div>'+
         // ② 개요 · 감독 · 로그라인
         '<div class="dz-box dz-info rv"><span class="mono">02 · OVERVIEW</span>'+
@@ -196,12 +198,12 @@
         return '<div class="fp-lane">'+C.map(function(c,i){
           if(c.track!==t)return '';
           var f=Math.max(0,Math.min(ny-1,+c.from||0)),to=Math.max(f,Math.min(ny-1,c.to==null?f:+c.to));
-          return '<i class="fp-clip'+(/^A/i.test(t)?' is-a':'')+(c.main?' is-main':'')+'" data-ci="'+i+'" title="'+esc(c.title)+'" style="left:calc('+(f/ny*100)+'% + 2px);width:calc('+((to-f+1)/ny*100)+'% - 4px)"></i>';
+          return '<i'+itm('edit.timeline.clips.'+i)+' class="fp-clip'+(/^A/i.test(t)?' is-a':'')+(c.main?' is-main':'')+'" data-ci="'+i+'" title="'+esc(c.title)+'" style="left:calc('+(f/ny*100)+'% + 2px);width:calc('+((to-f+1)/ny*100)+'% - 4px)"></i>';
         }).join('')+'</div>';
       }).join('');
       var tools=(e.tools||[]).map(function(t,i){var p='edit.tools.'+i+'.';
-        return '<li><span class="fp-ico"'+ed(p+'short')+'>'+esc(t.short)+'</span><span><b'+ed(p+'name')+'>'+esc(t.name)+'</b><small'+ed(p+'role')+'>'+esc(t.role)+'</small></span></li>'}).join('');
-      return head('edit',n)+'<div class="fp rv" id="seq" style="--ny:'+ny+'">'+
+        return '<li'+itm(p.slice(0,-1))+'><span class="fp-ico"'+ed(p+'short')+'>'+esc(t.short)+'</span><span><b'+ed(p+'name')+'>'+esc(t.name)+'</b><small'+ed(p+'role')+'>'+esc(t.role)+'</small></span></li>'}).join('');
+      return head('edit',n)+'<div class="fp rv"'+itm('edit')+' id="seq" style="--ny:'+ny+'">'+
         '<div class="fp-top"><div class="fp-year num" id="seqYear" aria-live="polite"></div><div class="fp-story" id="seqStory"></div></div>'+
         '<div class="fp-tl"><p class="fp-hint"'+ed('edit.hint')+'>'+esc(e.hint||'')+'</p>'+
           '<div class="fp-scroll" id="seqScroll"><div class="fp-body" id="seqBody"><div class="fp-ruler">'+ruler+'</div><div class="fp-lanes">'+lanes+'</div>'+
@@ -213,7 +215,7 @@
       var c=S.contact;
       return '<div class="no mono" style="color:var(--acc);display:flex;gap:10px"><span>'+pad(n)+'</span><span'+ed('contact.en')+'>'+esc(c.en)+'</span></div>'+
         '<h2 class="ct-title rv"'+ed('contact.title')+'>'+esc(c.title)+'</h2>'+
-        '<div class="dual"><div class="door glass rv"><div><small class="mono"'+ed('contact.clientEyebrow')+'>'+esc(c.clientEyebrow)+'</small><h3'+ed('contact.clientTitle')+'>'+esc(c.clientTitle)+'</h3><p'+ed('contact.clientDesc')+'>'+txt(c.clientDesc)+'</p></div>'+
+        '<div class="dual"'+itm('contact')+'><div class="door glass rv"><div><small class="mono"'+ed('contact.clientEyebrow')+'>'+esc(c.clientEyebrow)+'</small><h3'+ed('contact.clientTitle')+'>'+esc(c.clientTitle)+'</h3><p'+ed('contact.clientDesc')+'>'+txt(c.clientDesc)+'</p></div>'+
         '<div class="clist"><div class="ci"><span class="k mono">EMAIL</span><a class="v" id="cEmail" href="mailto:'+esc(c.email)+'"'+ed('contact.email')+'>'+esc(c.email)+'</a><button class="cp" type="button" data-for="cEmail">복사</button></div></div></div>'+
         '<a class="door glass rv" href="'+esc(S.youtube.channel.url)+'" target="_blank" rel="noopener"><div><small class="mono"'+ed('contact.viewerEyebrow')+'>'+esc(c.viewerEyebrow)+'</small><h3'+ed('contact.viewerTitle')+'>'+esc(c.viewerTitle)+'</h3><p'+ed('contact.viewerDesc')+'>'+txt(c.viewerDesc)+'</p></div><span class="arrow"><span'+ed('contact.viewerLink')+'>'+esc(c.viewerLink)+'</span> ↗</span></a></div>';
     }
@@ -244,7 +246,7 @@
         if(f.note)res='<span class="fnote"'+ed('film.films.'+o.i+'.note')+'>'+esc(f.note)+'</span>'+res; // 오른쪽 여백 메모 (예: 프리 프로덕션 진행 중)
         var adm=root.classList.contains('admin'),fp='film.films.'+o.i+'.';
         var ro=adm?'<span class="ro" data-edit="'+fp+'roles" data-list="1">'+esc((f.roles||[]).join(' · '))+'</span>':'<span class="ro">'+roleText(f.roles)+'</span>';
-        return '<li class="fr'+(open?' open':'')+'"><span class="t"'+ed(fp+'title')+'>'+esc(f.title)+'</span>'+ro+'<span class="res">'+res+'</span></li>';
+        return '<li class="fr'+(open?' open':'')+'"'+itm('film.films.'+o.i)+'><span class="t"'+ed(fp+'title')+'>'+esc(f.title)+'</span>'+ro+'<span class="res">'+res+'</span></li>';
       }).join('')+'</ul></div>';
     }).join('');
     applyClip();
@@ -296,7 +298,7 @@
   }
   function renderFooter(){
     var f=S.footer;
-    $('footer').innerHTML='<div class="wrap"><div><span class="logo"><span class="badge-ms">MS</span><span>'+esc(S.site.name)+'</span></span>'+
+    $('footer').innerHTML='<div class="wrap"'+itm('footer')+'><div><span class="logo"><span class="badge-ms">MS</span><span>'+esc(S.site.name)+'</span></span>'+
       '<div class="info"><span'+ed('footer.info')+'>'+esc(f.info)+'</span><br><span'+ed('footer.info2')+'>'+esc(f.info2)+'</span></div></div>'+
       '<div class="links"><a href="'+esc(S.youtube.channel.url)+'" target="_blank" rel="noopener">YouTube</a><a href="'+esc(S.contact.instagramUrl)+'" target="_blank" rel="noopener">Instagram</a>'+
       '<button class="fbtn" id="adminLogin" type="button">관리자 로그인</button><button class="fbtn" id="replay" type="button">▶ 인트로 다시 보기</button><button class="fbtn" id="toTop" type="button">↑ TOP</button></div>'+
@@ -372,6 +374,7 @@
     var mi=-1;C.forEach(function(c,i){if(c.main&&(+c.from||0)===col&&mi<0)mi=i});
     var subs=C.map(function(c,i){var f=+c.from||0,t=c.to==null?f:+c.to;return (i!==mi&&!c.main&&col>=f&&col<=t)?'<li>'+esc(c.title)+'</li>':''}).join('');
     var c=mi>=0?C[mi]:null,pp='edit.timeline.clips.'+mi+'.';
+    st.setAttribute('data-item',c?'edit.timeline.clips.'+mi:'edit');
     st.innerHTML=(c?'<h3'+ed(pp+'title')+'>'+esc(c.title)+'</h3><p'+ed(pp+(c.short?'short':'desc'))+'>'+rich(c.short||c.desc||'')+'</p>'
         :'<h3'+ed('edit.name')+'>'+esc(e.name||'')+'</h3><p'+ed('edit.intro0')+'>'+txt(e.intro0||'')+'</p>')+
       (subs?'<ul class="fp-tags">'+subs+'</ul>':'');

@@ -3,52 +3,50 @@
    색은 여기 :root 한 곳에서만 바꾸면 사이트 전체에 적용돼요.
    ===================================================================== */
 :root{
-  /* 바닥 그라데이션 (MS Client 글라스 배경) */
-  --bg:#12101A;
-  --g-base:linear-gradient(160deg,#16131F 0%,#120F1A 50%,#0F1220 100%);
-  --g-side:rgba(70,90,170,.30);
-  --glow-a:rgba(112,48,160,.70);
-  --glow-b:rgba(112,48,160,.42);
+  /* 바닥: 보라 빛이 살짝 도는 회색 (MS STUDIO처럼 그라데이션 없이 한 색) */
+  --bg:#19181F;
   /* 글씨 */
-  --text:#F2EFF7;
-  --muted:#A8A2B6;
-  --line:rgba(255,255,255,.10);
-  /* 유리 카드 */
-  --glass:rgba(255,255,255,.055);
-  --glass-b:rgba(255,255,255,.12);
-  --g-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 40px rgba(0,0,0,.30);
-  --chip:rgba(255,255,255,.07);
-  --hover:rgba(255,255,255,.07);
-  --bar:rgba(22,19,31,.72);
-  /* 포인트 보라 (글씨·선·작은 표시에만) */
-  --acc:#C3A3EE;
-  --acc-soft:rgba(195,163,238,.14);
-  --btn:#F2EFF7;
-  --btn-ink:#14111B;
-  --gold:#EBC660;
-  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --text:#F2F2F5;
+  --muted:#9E9BA8;
+  --line:rgba(255,255,255,.07);
+  /* 카드 (MS STUDIO: 흐림 없는 단색 카드 + 얇은 테두리) */
+  --glass:#212028;
+  --glass-2:#29282F;
+  --glass-b:rgba(255,255,255,.07);
+  --g-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 34px rgba(0,0,0,.28);
+  --chip:rgba(255,255,255,.06);
+  --hover:rgba(255,255,255,.09);
+  --bar:rgba(25,24,31,.84);
+  /* 포인트 보라 + 보라→분홍 (선택된 메뉴 · 주요 버튼) */
+  --acc:#C4A8FF;
+  --acc-soft:rgba(139,92,246,.16);
+  --grad:linear-gradient(135deg,#8B5CF6,#EC4899);
+  --grad-glow:0 10px 24px rgba(168,85,247,.35);
+  --logo:radial-gradient(120% 70% at 30% 0,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),linear-gradient(45deg,#3B0CA8 0%,#6D28D9 40%,#9333EA 72%,#C026D3 100%);
+  --btn:#F2F2F5;
+  --btn-ink:#17161C;
+  --gold:#FBBF24;
+  --spring:cubic-bezier(.2,.9,.3,1.25);
+  --body:"Pretendard Variable","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#ECE8F6;
-  --g-base:linear-gradient(160deg,#E9E5F5 0%,#F1ECF8 45%,#E5EAF5 100%);
-  --g-side:rgba(150,175,235,.50);
-  --glow-a:rgba(160,110,215,.45);
-  --glow-b:rgba(160,110,215,.28);
-  --text:#1C1A21;
-  --muted:#625D6B;
-  --line:rgba(40,20,70,.10);
-  --glass:rgba(255,255,255,.55);
-  --glass-b:rgba(255,255,255,.9);
-  --g-shadow:inset 0 1px 0 #fff,0 12px 40px rgba(70,50,140,.08);
-  --chip:rgba(40,20,70,.05);
-  --hover:rgba(40,20,70,.05);
-  --bar:rgba(244,241,250,.78);
-  --acc:#6B3FA3;
-  --acc-soft:rgba(107,63,163,.10);
-  --btn:#1C1A21;
-  --btn-ink:#F4F1FA;
-  --gold:#9A7400;
+  --bg:#F1F0F5;
+  --text:#17171C;
+  --muted:#6E6E78;
+  --line:rgba(20,20,30,.08);
+  --glass:#FFFFFF;
+  --glass-2:#F4F3F8;
+  --glass-b:rgba(20,20,30,.06);
+  --g-shadow:0 1px 2px rgba(20,20,30,.04),0 12px 30px rgba(20,20,30,.07);
+  --chip:rgba(20,20,30,.045);
+  --hover:rgba(20,20,30,.07);
+  --bar:rgba(241,240,245,.86);
+  --acc:#7C3AED;
+  --acc-soft:rgba(124,58,237,.1);
+  --btn:#17171C;
+  --btn-ink:#F4F3F8;
+  --gold:#B45309;
   color-scheme:light;
 }
 
@@ -75,22 +73,14 @@ h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
 
-/* 바닥: MS Client v4.092 그라데이션 — 가장자리 보라 빛 + 마우스를 따라오는 빛 */
-#bg{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(ellipse 560px 420px at var(--gx,78%) var(--gy,18%),color-mix(in srgb,var(--glow-a) 60%,transparent),transparent 72%),
-    radial-gradient(ellipse 62% 58% at 0% 100%,color-mix(in srgb,var(--glow-b) 75%,transparent),transparent 70%),
-    radial-gradient(ellipse 55% 50% at 100% 0%,color-mix(in srgb,var(--glow-b) 55%,transparent),transparent 70%),
-    radial-gradient(ellipse 45% 42% at 100% 100%,color-mix(in srgb,var(--glow-b) 35%,transparent),transparent 70%),
-    radial-gradient(circle at 0% 0%,var(--g-side),transparent 40%),
-    var(--g-base)}
+/* 바닥: 그라데이션·빛 없이 보라빛 회색 한 색 */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg)}
 header,main,footer{position:relative;z-index:1}
 
 /* 유리 카드 */
-.glass{background:var(--glass);border:1px solid var(--glass-b);box-shadow:var(--g-shadow);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+.glass{background:var(--glass);border:1px solid var(--glass-b);box-shadow:var(--g-shadow)}
 /* 윈도우 최적화: 카드의 흐림 계산을 끄고 비슷한 반투명 색으로 (위쪽 메뉴만 흐림 유지) — 스크롤 끊김 줄이기 */
-html.win .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(30,27,40,.82)}
-html.win[data-theme="light"] .glass{background:rgba(255,255,255,.86)}
+header .glass{background:var(--bar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 html.win header .glass{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.win .btn.ghost{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.win footer{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -100,26 +90,24 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;pointer-event
 header .wrap{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
 header .wrap>*{pointer-events:auto}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;letter-spacing:-.02em;white-space:nowrap;padding:6px 16px 6px 6px;border-radius:999px}
-.badge-ms{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-size:12px;font-weight:900;letter-spacing:0;color:#1E1442;
-  background:radial-gradient(circle at 85% 12%,rgba(138,99,255,.55) 0,rgba(138,99,255,0) 48%),linear-gradient(145deg,#fff 0,#EFEAFF 100%);border:1px solid rgba(255,255,255,.95)}
-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:999px}
+.badge-ms{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:11px;font-size:12px;font-weight:900;letter-spacing:0;color:#fff;background:var(--logo);text-shadow:0 1px 3px rgba(70,0,80,.35);box-shadow:0 6px 16px rgba(236,72,153,.25),inset 0 1px 0 rgba(255,255,255,.3)}
 nav a{padding:7px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted);transition:background .2s,color .2s}
 nav a{position:relative;z-index:1}
 nav a:hover{background:var(--hover);color:var(--text)}
-nav a.on,nav a.on:hover{color:var(--btn-ink);background:none}
-.nav-ind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:var(--btn);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .25s}
+nav a.on,nav a.on:hover{color:#fff;background:none;font-weight:700}
+.nav-ind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:var(--grad);box-shadow:var(--grad-glow);opacity:0;pointer-events:none;transition:transform .5s var(--spring),width .5s var(--spring),opacity .25s}
 nav.has-on .nav-ind{opacity:1}
 .right{display:flex;align-items:center;gap:8px}
-.pillcta{font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;background:var(--btn);color:var(--btn-ink);white-space:nowrap;transition:transform .2s}
+.pillcta{font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;background:var(--grad);color:#fff;box-shadow:var(--grad-glow);white-space:nowrap;transition:transform .35s var(--spring)}
 .pillcta:hover{transform:translateY(-2px)}
 .tg{width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;transition:background .2s}
 .tg:hover{background:var(--hover)}
 .tg svg{width:17px;height:17px}
 
 /* 버튼 */
-.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:700;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);cursor:pointer;transition:transform .2s}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:700;border:0;background:var(--grad);color:#fff;box-shadow:var(--grad-glow);cursor:pointer;transition:transform .35s var(--spring)}
 .btn:hover{transform:translateY(-2px)}
-.btn.ghost{background:var(--glass);color:var(--text);border-color:var(--glass-b);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.btn.ghost{background:var(--glass-2);color:var(--text);border:1px solid var(--glass-b);box-shadow:none}
 .btn.ghost:hover{background:var(--hover)}
 
 /* 섹션 머리: 번호 · 제목 · 설명 (왼쪽 제목, 오른쪽 설명) */

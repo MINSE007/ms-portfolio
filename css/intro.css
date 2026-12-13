@@ -15,7 +15,7 @@ html.i-fade .hero h1{visibility:visible}
 html.intro-on #intro[data-bg="light"]{--ink:#14111B}
 #intro[data-bg="light"] .i-bg{background:#F3F0F8}
 html.intro-on #intro[data-bg="acc"]{--ink:#14111B}
-#intro[data-bg="acc"] .i-bg{background:#C3A3EE}
+#intro[data-bg="acc"] .i-bg{background:#C4A8FF}
 #intro.p-slogan .i-bg{background:var(--bg)}
 html.intro-on #intro.p-slogan{--ink:var(--text)}
 #intro.p-fly .i-bg{opacity:0}
@@ -37,7 +37,7 @@ html.intro-on #intro.p-slogan{--ink:var(--text)}
 .crop-l .tx{margin-left:-12vw}
 /* 모양 */
 .s-out .tx{color:transparent;-webkit-text-stroke:2px var(--ink)}
-.s-acc .tx{color:#C3A3EE}
+.s-acc .tx{color:#C4A8FF}
 /* 컷이 보이는 동안 계속 움직임 */
 .cut.on.m-zoom .tx{animation:mZoom .5s cubic-bezier(.16,1,.3,1) both}
 .cut.on.m-left .tx{animation:mLeft .5s cubic-bezier(.16,1,.3,1) both}
@@ -98,7 +98,7 @@ html.intro-on #intro.calm[data-bg]{--ink:#F2EFF7}
 .sl-top{position:relative;transform-origin:8px 100%;transform:rotate(-22deg);margin-bottom:4px}
 #intro.s-ready .sl-top{transform:rotate(-36deg);transition:transform .17s cubic-bezier(.2,.8,.3,1)}
 #intro.s-clap .sl-top{transform:rotate(0);transition:transform .07s cubic-bezier(.8,0,1,.5)}
-.sl-top i{position:absolute;left:-7px;bottom:-10px;width:16px;height:16px;border-radius:50%;background:#C3A3EE;border:3px solid #F2EFF7}
+.sl-top i{position:absolute;left:-7px;bottom:-10px;width:16px;height:16px;border-radius:50%;background:#C4A8FF;border:3px solid #F2EFF7}
 /* 판: 딱 칠 때 아주 살짝 눌림 */
 .sl-board{margin-top:4px;border:3px solid #F2EFF7;border-radius:9px;background:#14111B;color:#F2EFF7;transform-origin:50% 0;box-shadow:0 30px 60px rgba(0,0,0,.45)}
 #intro.s-clap .sl-board{animation:slSquash .22s ease-out both}
@@ -107,7 +107,7 @@ html.intro-on #intro.calm[data-bg]{--ink:#F2EFF7}
 .sl-row{display:grid;grid-template-columns:repeat(3,1fr)}
 .sl-row>div{padding:9px 16px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .sl-row>div+div{border-left:3px solid #F2EFF7}
-.sl-row small{font-size:min(11.5px,2.5vw);font-weight:700;letter-spacing:.22em;color:#C3A3EE}
+.sl-row small{font-size:min(11.5px,2.5vw);font-weight:700;letter-spacing:.22em;color:#C4A8FF}
 /* 손글씨(분필 느낌) 칸 */
 .sl-hw{font-family:"Nanum Pen Script","Noto Sans KR",cursive;font-weight:400;line-height:1;color:#F2EFF7}
 .sl-row b.sl-hw{font-size:min(64px,12vw);letter-spacing:.01em}

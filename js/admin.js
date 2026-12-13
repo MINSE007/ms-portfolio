@@ -80,6 +80,7 @@
   function saveDraft(){
     clearTimeout(saveT);
     saveT=setTimeout(function(){
+      remember();syncUndo();
       try{if(dirty())localStorage.setItem('msp-draft',JSON.stringify(S));else localStorage.removeItem('msp-draft')}catch(e){}
       status();
       scheduleAuto();
@@ -168,6 +169,156 @@
     if(on&&!panel.contains(e.target)&&e.target.closest('a')){e.preventDefault()}
   },true);
 
+  /* ── 항목 고르기: 화면의 카드·영상·클립·숫자 등을 누르면 [선택] 탭에 그 항목의 설정이 열려요 ──
+     render.js 가 각 항목에 data-item="경로" 를 붙여 둠 (예: outsource.works.1) */
+  var sel=null;
+  function getP(p){return String(p).split('.').reduce(function(o,k){return o==null?undefined:o[k]},S)}
+  var SEC={hero:'첫 화면',footer:'맨 아래',contact:'연락'};
+  function secName(k){return SEC[k]||(S[k]&&S[k].title)||MSP.NAMES[k]||k}
+  var ITEM={works:'카드',videos:'영상',facts:'숫자',picks:'대표작',films:'작품',clips:'클립',tools:'프로그램',people:'사람',pre:'할 일',prod:'할 일',post:'할 일'};
+  var PART={channel:'채널',timeline:'타임라인',steps:'진행 상황'};
+  function nameOf(o){return o&&typeof o==='object'?String(o.title||o.name||o.label||o.short||'').split('\n')[0]:''}
+  function crumbs(p){ // [[경로, 이름], ...]
+    var k=p.split('.'),out=[[k[0],secName(k[0])]];
+    for(var i=1;i<k.length;i++){
+      var cur=k.slice(0,i+1).join('.');
+      if(/^\d+$/.test(k[i])){var nm=nameOf(getP(cur));out.push([cur,(ITEM[k[i-1]]||'항목')+' '+(+k[i]+1)+(nm?' · '+nm:'')])}
+      else if(PART[k[i]])out.push([cur,PART[k[i]]]);
+    }
+    return out;
+  }
+  function nice(p){return crumbs(p).map(function(c){return c[1]}).join(' › ')}
+  var LAB={title:'제목',sub:'부제',desc:'설명',short:'짧은 요약',link:'주소',url:'주소',video:'영상 주소 (유튜브)',id:'영상 주소 (유튜브)',year:'연도',role:'맡은 일',roles:'역할',records:'기록 (수상·상영)',
+    note:'오른쪽 메모',client:'의뢰',name:'이름',handle:'핸들 (@…)',tagline:'한 줄 소개',button:'버튼 글자',avatar:'프로필 사진 주소',en:'영문 라벨',badge:'뱃지',value:'숫자',unit:'단위',label:'아래 설명',
+    track:'줄',from:'시작',to:'끝',main:'그 해 대표 이야기 (큰 글씨로 나와요)',state:'상태',stage:'지금 단계',kind:'형식',director:'감독',status:'지금',logline:'로그라인',email:'이메일',instagramUrl:'인스타그램 주소',
+    hint:'안내 문구',intro0:'첫 소개 글',lead:'소개 글',eyebrow:'작은 제목',title1:'큰 제목 첫 줄',title2:'큰 제목 둘째 줄',btn1:'버튼 1',btn2:'버튼 2',metaLeft:'맨 위 왼쪽 글',metaRight:'맨 위 오른쪽 글',
+    subStrong:'굵게 보일 부분',picksTitle:'대표작 제목',info:'정보 1',info2:'정보 2',address:'주소',copyright:'저작권 글',years:'경력(년)',
+    clientEyebrow:'의뢰 칸 작은 제목',clientTitle:'의뢰 칸 제목',clientDesc:'의뢰 칸 설명',viewerEyebrow:'구독 칸 작은 제목',viewerTitle:'구독 칸 제목',viewerDesc:'구독 칸 설명',viewerLink:'구독 칸 버튼 글자'};
+  function lab(path,k){
+    if(/\.tools\.\d+$/.test(path))return {short:'아이콘 글자 (예: Pr)',name:'프로그램 이름',role:'쓰는 곳'}[k]||LAB[k]||k;
+    if(/\.clips\.\d+$/.test(path))return {short:'화면에 나오는 요약 (**굵게**)',desc:'원문 (전체 글 · 보관용)',title:'제목'}[k]||LAB[k]||k;
+    return LAB[k]||k;
+  }
+  // 항목마다 보여 줄 칸 순서 (없는 칸도 만들어 줌)
+  var ORDER=[[/\.clips\.\d+$/,['title','short','desc','track','from','to','main']],[/^outsource\.works\.\d+$/,['title','client','year','role','desc','videos']],
+    [/^film\.picks\.\d+$/,['title','sub','year','role','desc','video']],[/^film\.films\.\d+$/,['title','year','roles','records','note']]];
+  var SKIP={style:1,admin:1,ui:1,layout:1};
+  var LONG=/^(desc|short|logline|note|lead|tagline|intro0|clientDesc|viewerDesc)$/,URLK=/^(link|url|video|avatar|instagramUrl)$/;
+  function choices(path,k){
+    if(/^edit\.timeline\.clips\.\d+$/.test(path)){var TL=S.edit.timeline||{};
+      if(k==='track')return (TL.tracks||[]).map(function(t){return [t,t]});
+      if(k==='from'||k==='to')return (TL.years||[]).map(function(y,i){return [i,y]});}
+    if(/^dasi\.steps\.\w+\.\d+$/.test(path)&&k==='state')return STN;
+    if(path==='dasi'&&k==='stage')return STG;
+    return null;
+  }
+  function fid(p){return 'ad-'+p.replace(/[^a-z0-9]/gi,'-')}
+  function field(path,k,v){
+    var p=path+'.'+k,L=lab(path,k),ch=choices(path,k);
+    if(ch){if(v==null&&k==='to')v=getP(path+'.from');
+      return '<label class="ad-f" for="'+fid(p)+'"><span>'+L+'</span><select id="'+fid(p)+'" data-f="'+p+'"'+(typeof ch[0][0]==='number'?' data-num="1"':'')+'>'+
+        ch.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(v==null?'':v)?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></label>'}
+    if(typeof v==='boolean'||(v==null&&k==='main'))return '<label class="ad-chk ad-f-chk" for="'+fid(p)+'"><input type="checkbox" id="'+fid(p)+'" data-f="'+p+'"'+(v?' checked':'')+'> '+L+'</label>';
+    if(typeof v==='number')return inp(p,v,L,'number');
+    if(/^youtube\.videos\.\d+$/.test(path)&&k==='id')return inp(p,v?'https://www.youtube.com/watch?v='+v:'',L,'url',' data-yt="1"');
+    if(Array.isArray(v)&&v.every(function(x){return typeof x!=='object'}))return inp(p,v.join(', '),L+' — 쉼표로 나눠요','',' data-list="1"');
+    if(v!=null&&typeof v==='object')return '';
+    v=v==null?'':String(v);
+    if(URLK.test(k))return inp(p,v,L,'url');
+    if(LONG.test(k)||v.indexOf('\n')>=0||v.length>48)return area(p,v,L);
+    return inp(p,v,L);
+  }
+  function blank(x){
+    if(Array.isArray(x))return [];if(typeof x==='string')return '';if(typeof x==='boolean')return false;if(typeof x==='number')return x;
+    var o={};Object.keys(x||{}).forEach(function(k){o[k]=blank(x[k])});return o;
+  }
+  var NEWK={videos:{title:'',link:''},people:{name:'',desc:''},facts:{value:'',unit:'',label:''},tools:{short:'',name:'',role:''}};
+  function listBlock(p,arr,k){
+    var simple=Object.keys((arr.length?arr[0]:NEWK[k])||{a:1,b:1,c:1}).length<=2; // 칸이 2개 이하(제목+주소 등)면 바로 고치고, 많으면 눌러서 들어가기
+    var h='<div class="ad-sub"><b>'+esc(lab('',k)===k?(ITEM[k]||k):lab('',k))+' '+arr.length+'개</b><button type="button" data-a="addItem" data-p="'+p+'">+ 추가</button></div>';
+    arr.forEach(function(x,j){
+      var ip=p+'.'+j;
+      if(simple&&x&&typeof x==='object')h+='<div class="ad-card">'+Object.keys(x).map(function(kk){return field(ip,kk,x[kk])}).join('')+
+        '<button type="button" class="ad-del" data-a="delSub" data-p="'+p+'" data-j="'+j+'">'+(ITEM[k]||'항목')+' '+(j+1)+' 빼기</button></div>';
+      else h+='<button type="button" class="ad-row" data-a="pick" data-p="'+ip+'"><span>'+(ITEM[k]||'항목')+' '+(j+1)+'</span><b>'+esc(nameOf(x)||(typeof x!=='object'?String(x):'(이름 없음)'))+'</b><i>고치기 ›</i></button>';
+    });
+    return h;
+  }
+  function inspector(){
+    if(sel&&getP(sel)==null)sel=null;
+    if(!sel){
+      var tops=['hero'].concat(S.layout.map(function(x){return x.id})).concat(['footer']).filter(function(k){return S[k]});
+      return '<p class="ad-tip">화면에서 고치고 싶은 <b>카드 · 영상 · 클립 · 숫자 · 칸</b>을 누르면 여기에 그 항목의 설정이 나와요.<br>마우스를 올리면 이름표가 떠요. 글자는 화면에서 바로 고쳐도 돼요.</p>'+
+        '<div class="ad-sub"><b>섹션 바로 고르기</b></div>'+tops.map(function(k){return '<button type="button" class="ad-row" data-a="pick" data-p="'+k+'"><span>섹션</span><b>'+esc(secName(k))+'</b><i>고치기 ›</i></button>'}).join('');
+    }
+    var o=getP(sel),k=sel.split('.'),last=k[k.length-1],isItem=/^\d+$/.test(last),h='';
+    h+='<div class="ad-crumb" role="navigation" aria-label="고른 항목 위치"><button type="button" data-a="pick" data-p="">전체</button>'+crumbs(sel).map(function(c,i,a){
+      return i===a.length-1?'<b>'+esc(c[1])+'</b>':'<button type="button" data-a="pick" data-p="'+c[0]+'">'+esc(c[1])+'</button>'}).join('')+'</div>';
+    if(isItem){
+      var arr=getP(k.slice(0,-1).join('.')),i=+last;
+      h+='<div class="ad-acts"><button type="button" data-a="itemUp" data-p="'+sel+'"'+(i===0?' disabled':'')+'>↑ 앞으로</button><button type="button" data-a="itemDown" data-p="'+sel+'"'+(i>=arr.length-1?' disabled':'')+'>↓ 뒤로</button>'+
+        '<button type="button" data-a="itemDup" data-p="'+sel+'">복제</button><button type="button" class="ad-del" data-a="itemDel" data-p="'+sel+'">삭제</button></div>';
+    }
+    var li=S.layout.map(function(x){return x.id}).indexOf(sel);
+    if(li>=0)h+='<div class="ad-acts"><label class="ad-chk"><input type="checkbox" id="ad-show-'+sel+'" data-a="show" data-i="'+li+'"'+(S.layout[li].show!==false?' checked':'')+'> 섹션 보이기</label>'+
+      '<button type="button" data-a="up" data-i="'+li+'"'+(li===0?' disabled':'')+'>↑ 위로</button><button type="button" data-a="down" data-i="'+li+'"'+(li===S.layout.length-1?' disabled':'')+'>↓ 아래로</button></div>';
+    if(typeof o!=='object'){return h+field(k.slice(0,-1).join('.'),last,o)}
+    var keys=Object.keys(o);ORDER.forEach(function(r){if(r[0].test(sel))keys=r[1].concat(keys.filter(function(x){return r[1].indexOf(x)<0&&!(x==='link'&&o.videos)}))});
+    var subs='';
+    keys.forEach(function(kk){
+      if(SKIP[kk]&&k.length===1)return;var v=o[kk];
+      if(Array.isArray(v)&&v.some(function(x){return x&&typeof x==='object'}))subs+=listBlock(sel+'.'+kk,v,kk);
+      else if(Array.isArray(v)&&!v.length&&NEWK[kk])subs+=listBlock(sel+'.'+kk,v,kk);
+      else if(v&&typeof v==='object'&&!Array.isArray(v))subs+='<button type="button" class="ad-row" data-a="pick" data-p="'+sel+'.'+kk+'"><span>안쪽</span><b>'+esc(PART[kk]||lab(sel,kk))+'</b><i>고치기 ›</i></button>';
+      else h+=field(sel,kk,v);
+    });
+    if(/^hero\.facts\.\d+$/.test(sel))h+='<p class="ad-tip">숫자에 <b>auto:films</b>(작품 수) · <b>auto:awards</b>(수상 수)를 넣으면 저절로 세어요.</p>';
+    return h+subs;
+  }
+  function pick(p){sel=p||null;tab='pick';drawPanel();var b=panel.querySelector('.ad-body');if(b)b.scrollTop=0}
+  function markPicked(){
+    document.querySelectorAll('.ad-picked').forEach(function(x){x.classList.remove('ad-picked')});
+    if(on&&sel)document.querySelectorAll('[data-item="'+sel+'"]').forEach(function(x){x.classList.add('ad-picked')});
+  }
+  function itemAction(a,p,j){
+    if(a==='addItem'){var L=getP(p),key=p.split('.').pop();L.push(L.length?blank(L[L.length-1]):JSON.parse(JSON.stringify(NEWK[key]||{title:''})));
+      if(typeof L[0]==='object'&&Object.keys(L[0]).length>2)sel=p+'.'+(L.length-1);return}
+    if(a==='delSub'){getP(p).splice(j,1);return}
+    var k=p.split('.'),i=+k.pop(),base=k.join('.'),arr=getP(base);
+    if(a==='itemUp'&&i>0){arr.splice(i-1,0,arr.splice(i,1)[0]);sel=base+'.'+(i-1)}
+    else if(a==='itemDown'&&i<arr.length-1){arr.splice(i+1,0,arr.splice(i,1)[0]);sel=base+'.'+(i+1)}
+    else if(a==='itemDup'){arr.splice(i+1,0,JSON.parse(JSON.stringify(arr[i])));sel=base+'.'+(i+1)}
+    else if(a==='itemDel'){if(!confirm('「'+(nameOf(arr[i])||nice(p))+'」을(를) 지울까요?\n(실수했으면 ↶ 되돌리기로 살릴 수 있어요)'))return false;arr.splice(i,1);k.pop();sel=k.length?k.join('.'):null}
+  }
+  document.addEventListener('click',function(e){
+    if(!on||panel.contains(e.target)||(tb&&tb.contains(e.target))||(e.target.closest&&e.target.closest('#adLogin')))return;
+    var n=e.target.closest&&e.target.closest('[data-item]');if(n)pick(n.getAttribute('data-item'));
+  });
+  // 마우스를 올리면 이름표
+  var hv=null;
+  function hideHover(){if(hv)hv.hidden=true;document.querySelectorAll('.ad-hov').forEach(function(x){x.classList.remove('ad-hov')})}
+  document.addEventListener('mouseover',function(e){
+    if(!on)return;var n=e.target.closest&&e.target.closest('[data-item]');
+    if(!n||panel.contains(n)){hideHover();return}
+    if(n.classList.contains('ad-hov'))return;
+    if(!hv){hv=document.createElement('div');hv.id='adHover';hv.setAttribute('aria-hidden','true');document.body.appendChild(hv)}
+    hideHover();n.classList.add('ad-hov');hv.textContent=nice(n.getAttribute('data-item'))+'  ·  눌러서 고치기';hv.hidden=false;
+    var r=n.getBoundingClientRect();hv.style.top=Math.round(Math.max(68,r.top-30))+'px';hv.style.left=Math.round(Math.max(8,Math.min(innerWidth-hv.offsetWidth-8,r.left)))+'px';
+  });
+  window.addEventListener('scroll',hideHover,{passive:true});
+
+  /* ── 되돌리기 / 다시하기 (Ctrl+Z / Ctrl+Shift+Z) ── */
+  var hist=[],fut=[],lastSnap=JSON.stringify(S);
+  function remember(){var cur=JSON.stringify(S);if(cur!==lastSnap){hist.push(lastSnap);if(hist.length>100)hist.shift();fut=[];lastSnap=cur}}
+  function syncUndo(){var u=panel.querySelector('[data-a="undo"]'),r=panel.querySelector('[data-a="redo"]');if(u)u.disabled=!hist.length;if(r)r.disabled=!fut.length}
+  function resetHist(){hist=[];fut=[];lastSnap=JSON.stringify(S)}
+  function travel(back){
+    var from=back?hist:fut,to=back?fut:hist;if(!from.length)return;
+    to.push(JSON.stringify(S));replaceSite(JSON.parse(from.pop()));lastSnap=JSON.stringify(S);
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    MSP.render();saveDraft();
+  }
+
   /* ── 패널 ── */
   function inp(path,val,label,type,extra){
     var id='ad-'+path.replace(/[^a-z0-9]/gi,'-');
@@ -181,14 +332,15 @@
     var id='ad-'+path.replace(/[^a-z0-9]/gi,'-');
     return '<label class="ad-f" for="'+id+'"><span>'+label+'</span><textarea id="'+id+'" rows="3" data-f="'+path+'">'+esc(val==null?'':val)+'</textarea></label>';
   }
-  var TABS=[['layout','배치'],['yt','유튜브'],['out','외주'],['film','영화'],['ed','편집'],['set','설정'],['save','저장']];
+  var TABS=[['pick','선택'],['layout','배치'],['yt','유튜브'],['out','외주'],['film','영화'],['ed','편집'],['set','설정'],['save','저장']];
   function drawPanel(){
     if(!on)return;
-    var html='<div class="ad-head"><b>관리자 모드</b><span class="ad-tag">'+esc(currentKey())+'</span><button type="button" class="ad-x" data-a="off" aria-label="관리자 모드 끄기">끄기</button><button type="button" data-a="logout">로그아웃</button></div>'+
+    var html='<div class="ad-head"><b>관리자 모드</b><span class="ad-tag">'+esc(currentKey())+'</span><button type="button" class="ad-x" data-a="undo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"'+(hist.length?'':' disabled')+'>↶</button><button type="button" data-a="redo" title="다시하기 (Ctrl+Shift+Z)" aria-label="다시하기"'+(fut.length?'':' disabled')+'>↷</button><button type="button" data-a="off" aria-label="관리자 모드 끄기">끄기</button><button type="button" data-a="logout">로그아웃</button></div>'+
       '<button type="button" class="ad-auto" id="adAuto" data-tab="save"></button>'+
       '<div class="ad-tabs">'+TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div class="ad-body">';
-    if(tab==='layout'){
-      html+='<p class="ad-tip">글자는 화면에서 <b>점선 테두리</b>가 있는 곳을 눌러 바로 고치면 돼요.<br><b>Enter</b>는 줄바꿈, <b>Esc</b>는 끝내기예요.</p><ol class="ad-list">'+
+    if(tab==='pick'){html+=inspector()}
+    else if(tab==='layout'){
+      html+='<p class="ad-tip">카드·영상·클립은 화면에서 <b>누르면</b> [선택] 탭에 설정이 열려요.<br>글자는 화면에서 <b>점선 테두리</b>가 있는 곳을 눌러 바로 고치면 돼요.<br><b>Enter</b>는 줄바꿈, <b>Esc</b>는 끝내기예요.</p><ol class="ad-list">'+
         S.layout.map(function(x,i){
           return '<li><span class="ad-name">'+esc((S[x.id]&&S[x.id].title)||MSP.NAMES[x.id]||x.id)+'</span>'+
             '<label class="ad-chk"><input type="checkbox" id="ad-show-'+x.id+'" data-a="show" data-i="'+i+'"'+(x.show!==false?' checked':'')+'> 보이기</label>'+
@@ -241,7 +393,7 @@
       var E=S.edit;E.timeline=E.timeline||{years:[],tracks:[],clips:[]};var TL=E.timeline;TL.clips=TL.clips||[];
       var yo=function(sel){return (TL.years||[]).map(function(y,i){return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(y)+'</option>'}).join('')};
       var to=function(sel){return (TL.tracks||[]).map(function(t){return '<option'+(t===sel?' selected':'')+'>'+esc(t)+'</option>'}).join('')};
-      html+='<p class="ad-tip">프리미어 시퀀스처럼 보이는 타임라인이에요. 클립 = 줄 위에 놓이는 막대.<br>스크롤하면 빨간 재생선이 지나가며 닿은 클립의 제목·설명이 위 화면에 나와요.</p>'+
+      html+='<p class="ad-tip">발자취 타임라인이에요. 클립 = 줄 위에 놓이는 막대.<br>재생선을 끌면 그 해의 대표 클립(큰 글씨) 이야기가 위에 나와요. 자세한 설정은 화면의 클립을 눌러요.</p>'+
         inp('edit.timeline.name',TL.name||'','시퀀스 이름 (맨 위 탭)')+
         inp('edit.timeline.years',(TL.years||[]).join(', '),'눈금 (쉼표로 나눔, 왼쪽부터)','',' data-list="1"')+
         inp('edit.timeline.tracks',(TL.tracks||[]).join(', '),'줄 이름 (V = 영상 · 보라 / A = 소리 · 초록)','',' data-list="1"')+
@@ -285,7 +437,7 @@
     var keepScroll=panel.querySelector('.ad-body');keepScroll=keepScroll?keepScroll.scrollTop:0;
     panel.innerHTML=html+'</div>';
     var body=panel.querySelector('.ad-body');if(body)body.scrollTop=keepScroll;
-    status();
+    status();markPicked();
     setChip(!autoOn()?'off':!getToken()?'notoken':dirty()?'wait':'ok');
   }
   function status(){
@@ -301,6 +453,9 @@
     if(b.dataset.tab){tab=b.dataset.tab;recording=false;drawPanel();return}
     var a=b.dataset.a,i=+b.dataset.i,L=S.layout,F=S.film;
     if(a==='off'){setOn(false);return}
+    if(a==='pick'){pick(b.dataset.p);return}
+    if(a==='undo'||a==='redo'){travel(a==='undo');return}
+    if(/^item|^addItem$|^delSub$/.test(a)){if(itemAction(a,b.dataset.p,+b.dataset.j)===false)return;saveDraft();MSP.render();return}
     if(a==='logout'){try{sessionStorage.removeItem(AUTH_KEY)}catch(err){}setOn(false);return}
     if(a==='recKey'){recording=true;drawPanel();return}
     if(a==='resetKey'){try{localStorage.removeItem('msp-shortcut')}catch(err){}setKey(DEF_KEY);drawPanel();return}
@@ -341,9 +496,10 @@
   panel.addEventListener('change',function(e){
     var c=e.target;
     if(c.dataset.a==='show'){S.layout[+c.dataset.i].show=c.checked;saveDraft();MSP.render()}
+    else if(c.type==='checkbox'&&c.dataset.f){setPath(S,c.dataset.f,c.checked);saveDraft();MSP.render()}
   });
   panel.addEventListener('input',function(e){
-    var c=e.target,p=c.dataset.f;if(!p)return;
+    var c=e.target,p=c.dataset.f;if(!p||c.type==='checkbox')return;
     var v=c.value;
     if(c.dataset.list)v=v.split(',').map(function(s){return s.trim()}).filter(Boolean);
     else if(c.type==='number'||c.dataset.num)v=parseInt(v,10)||0;
@@ -354,7 +510,7 @@
     clearTimeout(renderT);renderT=setTimeout(renderPage,400);
   });
   // 패널은 그대로 두고 본문만 다시 그림 (입력 중인 칸이 사라지지 않게)
-  function renderPage(){var hook=MSP.onRender;MSP.onRender=[function(){if(on)makeEditable()}];try{MSP.render()}finally{MSP.onRender=hook}}
+  function renderPage(){var hook=MSP.onRender;MSP.onRender=[function(){if(on){makeEditable();markPicked()}}];try{MSP.render()}finally{MSP.onRender=hook}}
 
   /* ── GitHub에 저장 ── */
   function b64(str){var bytes=new TextEncoder().encode(str),bin='';for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin)}
@@ -423,10 +579,11 @@
         (o.layout||[]).forEach(function(x,i){if(!d.layout.some(function(y){return y.id===x.id}))d.layout.splice(Math.min(i,d.layout.length),0,x)});
         replaceSite(d);
       }
+      resetHist();
       MSP.render();
       if(d){tab='save';drawPanel();msg('지난번에 저장 안 한 변경을 불러왔어요.',true)}
     }else{
-      recording=false;makeEditable();if(tb)tb.hidden=true;
+      recording=false;makeEditable();if(tb)tb.hidden=true;hideHover();markPicked();
       if(location.hash==='#admin')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
     }
   }
@@ -472,6 +629,10 @@
       if(e.key==='Escape'){recording=false;drawPanel();return}
       if(!(e.ctrlKey||e.altKey||e.metaKey)){var n=document.getElementById('adKey');if(n)n.textContent='Ctrl이나 Alt를 같이 눌러 주세요';return}
       recording=false;setKey(k);drawPanel();return;
+    }
+    // 되돌리기·다시하기 (글자를 고치는 중이 아닐 때)
+    if(on&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&!(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))){
+      e.preventDefault();travel(!(e.key.toLowerCase()==='y'||e.shiftKey));return;
     }
     var name=keyName(e);
     if(name&&name.toLowerCase()===currentKey().toLowerCase()){e.preventDefault();if(on)setOn(false);else requestOn()}

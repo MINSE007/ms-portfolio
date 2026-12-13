@@ -196,10 +196,10 @@ window.SITE = {
         "video": ""
       },
       {
-        "title": "",
+        "title": "혈모양처",
         "sub": "",
-        "year": "",
-        "role": "",
+        "year": "2026",
+        "role": "배우",
         "desc": "",
         "video": ""
       }

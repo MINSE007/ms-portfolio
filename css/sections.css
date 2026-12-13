@@ -333,3 +333,15 @@ a.door:hover{transform:translateY(-4px)}
   .ci{grid-template-columns:1fr auto}
   .ci .k{grid-column:1/-1}
 }
+
+/* ── MS STUDIO 느낌 (세부) ──
+   숫자: 두껍고 살짝 기울게 · 카드 모서리 26px · 선택된 탭/진행 막대 = 보라→분홍 */
+.fact strong,.yg .yr,.fp-year,.dz-cnt,.dz-no{font-style:italic;font-weight:850;letter-spacing:-.03em}
+.fp-year{letter-spacing:-.05em;padding-right:.06em}
+.box,.pk,.case,.dz-box{border-radius:26px}
+.tab[aria-pressed="true"]{background:var(--grad);color:#fff;box-shadow:var(--grad-glow)}
+.dz-bar i{background:var(--grad)}
+.fp-ph em{background:var(--grad);color:#fff}
+.more-all{border-color:var(--glass-b);background:var(--glass-2)}
+.more-all:hover{background:var(--hover)}
+.door,.case,.btn,.pillcta{transition-timing-function:var(--spring)}
